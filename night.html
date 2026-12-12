@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Submission · Day & Night Public Art Project</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      color: #e8f0ff;
+      background: #0a0a18;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: url('images/day-night-split-bg.jpg') center center / cover no-repeat;
+      z-index: -2;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(10, 15, 40, 0.45) 0%,
+        rgba(15, 10, 35, 0.55) 50%,
+        rgba(5, 5, 20, 0.7) 100%
+      );
+      z-index: -1;
+    }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    .back {
+      display: inline-block;
+      color: rgba(200, 220, 255, 0.9);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 1.2rem;
+      opacity: 0.9;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+    .back:hover { opacity: 1; }
+
+    .card {
+      background: rgba(18, 22, 48, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      border: 1px solid rgba(120, 140, 220, 0.35);
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #f0f4ff;
+      margin-bottom: 0.25rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #6b8cff, #3a5bdb);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1.4rem;
+      letter-spacing: 0.03em;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #c0d0ff;
+      margin-bottom: 0.35rem;
+      margin-top: 1.15rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid #3a4570;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: rgba(10, 15, 35, 0.7);
+      color: #e8f0ff;
+      transition: border-color 0.2s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #7080b0;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #6b8cff;
+      box-shadow: 0 0 0 3px rgba(107, 140, 255, 0.25);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .file-wrap {
+      position: relative;
+      border: 2px dashed #4a5a90;
+      border-radius: 14px;
+      padding: 1.4rem;
+      text-align: center;
+      background: rgba(15, 20, 45, 0.6);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .file-wrap:hover,
+    .file-wrap.dragover {
+      border-color: #6b8cff;
+      background: rgba(30, 40, 80, 0.7);
+    }
+
+    .file-wrap input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-label {
+      font-size: 0.95rem;
+      color: #a0b0e0;
+      pointer-events: none;
+    }
+
+    .file-name {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #8aa0e0;
+      font-weight: 500;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 1.8rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, #6b8cff, #3a5bdb);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(80, 120, 255, 0.35);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(80, 120, 255, 0.5);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 1.2rem;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      display: none;
+      text-align: center;
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(40, 80, 50, 0.7);
+      color: #b0f0b0;
+      border: 1px solid #4a8a4a;
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(80, 30, 30, 0.7);
+      color: #f0b0b0;
+      border: 1px solid #8a4a4a;
+    }
+
+    .note {
+      margin-top: 1.1rem;
+      font-size: 0.8rem;
+      color: #8090c0;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.5rem 1.2rem;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="overlay"></div>
+
+  <div class="page">
+    <a href="index.html" class="back">← Back to main</a>
+
+    <div class="card">
+      <span class="tag">NIGHT · MOON POOL</span>
+      <h1>Submit to Night</h1>
+      <p style="color:#a0b0e0;font-size:0.95rem;margin-bottom:0.5rem;">
+        Concept art or description for the larger Moto G Play (Moon)
+      </p>
+
+      <form id="nightForm">
+        <label for="name">Your Name *</label>
+        <input type="text" id="name" name="name" required placeholder="How should we credit you?" />
+
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com" />
+
+        <label for="description">Full Description / Concept *</label>
+        <textarea id="description" name="description" required placeholder="Describe your idea, story, or visual concept in detail..."></textarea>
+
+        <label>Concept Art (optional)</label>
+        <div class="file-wrap" id="fileWrap">
+          <input type="file" id="art" name="art" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <div class="file-label">Click or drag an image here<br><span style="font-size:0.8rem;opacity:0.8;">JPG, PNG, WEBP or GIF</span></div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+
+        <label for="comments">Comments / Notes</label>
+        <textarea id="comments" name="comments" placeholder="Anything else you'd like us to know? (optional)" style="min-height:80px;"></textarea>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit to Night Pool</button>
+
+        <div class="status" id="status"></div>
+
+        <p class="note">
+          By submitting you agree that your entry may be publicly displayed if selected.
+          We only use your email to contact winners.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Cloudflare Pages Function endpoint
+    const API_URL = "/api/submit";
+
+    const form = document.getElementById('nightForm');
+    const fileInput = document.getElementById('art');
+    const fileName = document.getElementById('fileName');
+    const fileWrap = document.getElementById('fileWrap');
+    const submitBtn = document.getElementById('submitBtn');
+    const status = document.getElementById('status');
+
+    fileInput.addEventListener('change', () => {
+      fileName.textContent = fileInput.files[0] ? fileInput.files[0].name : '';
+    });
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      fileWrap.addEventListener(evt, e => {
+        e.preventDefault();
+        fileWrap.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      fileWrap.addEventListener(evt, e => {
+        e.preventDefault();
+        fileWrap.classList.remove('dragover');
+      });
+    });
+    fileWrap.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        fileName.textContent = e.dataTransfer.files[0].name;
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        const payload = {
+          pool: 'night',
+          name: document.getElementById('name').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          description: document.getElementById('description').value.trim(),
+          comments: document.getElementById('comments').value.trim(),
+          artBase64: '',
+          artFileName: '',
+          artMimeType: ''
+        };
+
+        // Convert image to base64 if present (most reliable with Apps Script)
+        if (fileInput.files[0]) {
+          const file = fileInput.files[0];
+          payload.artFileName = file.name;
+          payload.artMimeType = file.type || 'image/jpeg';
+
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          payload.artBase64 = base64;
+        }
+
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: "submit", ...payload }),
+          headers: { 'Content-Type': 'application/json' }
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          status.className = 'status success';
+          status.textContent = `Thank you! Your Night submission has been received. ID: ${result.id}`;
+          form.reset();
+          fileName.textContent = '';
+        } else {
+          throw new Error(result.error || 'Submission failed');
+        }
+      } catch (err) {
+        status.className = 'status error';
+        status.textContent = 'Something went wrong. Please try again or email us.';
+        console.error(err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit to Night Pool';
+      }
+    });
+  </script>
+</body>
+</html>
